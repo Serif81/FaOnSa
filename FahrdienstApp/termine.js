@@ -72,6 +72,9 @@ const TERMINE = {
   fahrten: [
     // { datum: "2026-11-20", von: "18:00", bis: "20:00", strecke: "Frankfurt → Köln" },
     // { datum: "2026-11-21", von: "23:30", bis: "00:45", strecke: "Vom Flughafen (T3)" },  // über Mitternacht
-    // { datum: "2026-11-22", von: "10:00", dauer: "1:15", strecke: "Zum Flughafen (T1)" },
+    { datum: "2026-12-05", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+    { datum: "2026-12-12", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+    { datum: "2026-12-19", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+    { datum: "2026-12-20", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
   ],
 };

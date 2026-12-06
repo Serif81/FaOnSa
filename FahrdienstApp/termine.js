@@ -43,7 +43,7 @@ const TERMINE = {
   betriebsstart: "2026-11-14",
 
   wochentage: {
-    0: { fahrten: ["Frankfurt → Köln"], von: "00:00", bis: "23:00" }, // Sonntag: nur FFM → Köln
+    0: { fahrten: "alle",               von: "00:00", bis: "23:00" }, // Sonntag: Alles buchbar
     5: { fahrten: ["Köln → Frankfurt"], von: "14:00", bis: "17:00" }, // Freitag: nur Köln → FFM (7 Tage Vorlauf + Hinfahrt am So davor)
     6: { fahrten: "alle",               von: "00:00", bis: "23:00" }, // Samstag: ALLES buchbar (auch heute)
   },

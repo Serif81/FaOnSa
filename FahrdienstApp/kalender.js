@@ -2,7 +2,7 @@
    FaOnSa – Kalender-Logik (nicht bearbeiten, Daten stehen in termine.js)
    ---------------------------------------------------------------------
    • 24/7: keine festen Tageszeitfenster
-   • Wochenlimit: Summe aller bestätigten Fahrten je Kalenderwoche (Mo–So)
+   • Wochenlimit: Summe aller bestätigten Fahrten + Schulungen je Kalenderwoche (Mo–So)
    • Überschneidungsschutz für jedes eingetragene Zeitfenster
    Wird von script.js (Kundenformular) und der lokalen Verwaltung (Ordner FaOnSa-Verwaltung, nicht veröffentlicht) genutzt.
    ===================================================================== */
@@ -34,17 +34,27 @@ const KALENDER = (() => {
   }
   const dauerText = min => `${Math.floor(min / 60)}:${zwei(Math.round(min % 60))} h`;
 
-  /* Fahrt aus termine.js -> { start, ende, minuten, fahrt } */
-  function intervall(f) {
-    const start = zuDatum(f.datum, f.von);
+  /* Eintrag aus termine.js -> { start, ende, minuten, typ, titel, fahrt } */
+  function intervall(eintrag, typ = "fahrt") {
+    const start = zuDatum(eintrag.datum, eintrag.von);
     let ende;
-    if (f.bis) {
-      ende = zuDatum(f.datum, f.bis);
+    if (eintrag.bis) {
+      ende = zuDatum(eintrag.datum, eintrag.bis);
       if (ende <= start) ende.setDate(ende.getDate() + 1);   // über Mitternacht
     } else {
-      ende = new Date(start.getTime() + minuten(f.dauer || "1:00") * 60000);
+      ende = new Date(start.getTime() + minuten(eintrag.dauer || "1:00") * 60000);
     }
-    return { start, ende, minuten: (ende - start) / 60000, fahrt: f };
+    const titel = typ === "schulung"
+      ? (eintrag.titel || "Schulung")
+      : (eintrag.strecke || "Fahrt");
+    return {
+      start,
+      ende,
+      minuten: (ende - start) / 60000,
+      typ,
+      titel,
+      fahrt: eintrag, // Originalobjekt aus termine.js (für ignoriere-Vergleich)
+    };
   }
 
   /* Zerlegt ein Intervall an Grenzen (Mitternacht oder Wochenwechsel) */
@@ -62,14 +72,29 @@ const KALENDER = (() => {
   const proWoche = (s, e) => zerlege(s, e, wocheNach, wochenSchluessel);
   const proTag = (s, e) => zerlege(s, e, mitternachtDanach, isoLokal);
 
-  function alleFahrten() {
-    return (T.fahrten || []).filter(f => f && f.datum && f.von).map(intervall).sort((a, b) => a.start - b.start);
+  function nurFahrten() {
+    return (T.fahrten || [])
+      .filter(f => f && f.datum && f.von)
+      .map(f => intervall(f, "fahrt"))
+      .sort((a, b) => a.start - b.start);
   }
 
-  /* Verbrauchte Minuten je Woche / je Tag aus allen bestätigten Fahrten */
-  function verbrauch(fahrten = alleFahrten()) {
+  function nurSchulungen() {
+    return (T.schulungen || [])
+      .filter(s => s && s.datum && s.von)
+      .map(s => intervall(s, "schulung"))
+      .sort((a, b) => a.start - b.start);
+  }
+
+  /* Alle blockierenden Termine (Fahrten + Schulungen) zusammen */
+  function alleFahrten() {
+    return [...nurFahrten(), ...nurSchulungen()].sort((a, b) => a.start - b.start);
+  }
+
+  /* Verbrauchte Minuten je Woche / je Tag aus allen bestätigten Terminen (Fahrten + Schulungen) */
+  function verbrauch(eintraege = alleFahrten()) {
     const woche = {}, tag = {};
-    fahrten.forEach(i => {
+    eintraege.forEach(i => {
       proWoche(i.start, i.ende).forEach(t => (woche[t.key] = (woche[t.key] || 0) + t.minuten));
       proTag(i.start, i.ende).forEach(t => (tag[t.key] = (tag[t.key] || 0) + t.minuten));
     });
@@ -82,13 +107,13 @@ const KALENDER = (() => {
     return { key, genutzt, rest: Math.max(0, LIMIT - genutzt), limit: LIMIT, voll: genutzt >= LIMIT };
   }
 
-  /* Prüft einen gewünschten Zeitraum gegen Kalender und Wochenlimit.
-     ignoriere: optional eine Fahrt aus termine.js, die nicht mitgezählt werden soll. */
+  /* Prüft einen gewünschten Zeitraum gegen Kalender (Fahrten + Schulungen) und Wochenlimit.
+     ignoriere: optional ein Eintrag aus termine.js, der nicht mitgezählt werden soll. */
   function pruefe(start, dauerMin, { ignoriere } = {}) {
     const ende = new Date(start.getTime() + dauerMin * 60000);
-    const fahrten = alleFahrten().filter(i => i.fahrt !== ignoriere);
-    const v = verbrauch(fahrten);
-    const kollision = fahrten.find(i =>
+    const eintraege = alleFahrten().filter(i => i.fahrt !== ignoriere);
+    const v = verbrauch(eintraege);
+    const kollision = eintraege.find(i =>
       start < new Date(i.ende.getTime() + PUFFER * 60000) && ende > new Date(i.start.getTime() - PUFFER * 60000));
     const wochen = proWoche(start, ende).map(t => {
       const genutzt = v.woche[t.key] || 0;
@@ -107,6 +132,6 @@ const KALENDER = (() => {
 
   return {
     LIMIT, PUFFER, T, zwei, isoLokal, zeitText, zuDatum, minuten, wochenStart, wochenSchluessel, kw,
-    dauerText, intervall, alleFahrten, verbrauch, wocheInfo, pruefe, proTag, proWoche,
+    dauerText, intervall, nurFahrten, nurSchulungen, alleFahrten, verbrauch, wocheInfo, pruefe, proTag, proWoche,
   };
 })();

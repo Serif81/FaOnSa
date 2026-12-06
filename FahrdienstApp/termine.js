@@ -72,9 +72,17 @@ const TERMINE = {
   fahrten: [
     // { datum: "2026-11-20", von: "18:00", bis: "20:00", strecke: "Frankfurt → Köln" },
     // { datum: "2026-11-21", von: "23:30", bis: "00:45", strecke: "Vom Flughafen (T3)" },  // über Mitternacht
-    { datum: "2026-12-05", von: "08:00", dauer: "5:00", strecke: "Zum Flughafen (T1)" },
-    { datum: "2026-12-12", von: "08:00", dauer: "5:00", strecke: "Zum Flughafen (T1)" },
-    { datum: "2026-12-19", von: "08:00", dauer: "5:00", strecke: "Zum Flughafen (T1)" },
-    { datum: "2026-12-20", von: "08:00", dauer: "5:00", strecke: "Zum Flughafen (T1)" },
+    // { datum: "2026-12-05", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+    // { datum: "2026-12-12", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+    // { datum: "2026-12-19", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+    // { datum: "2026-12-20", von: "08:00", dauer: "4:00", strecke: "Zum Flughafen (T1)" },
+  ],
+
+  schulungen: [
+    // { datum: "2026-12-08", von: "18:00", bis: "20:00", titel: "IHK Fachkunde Schulung" },
+    { datum: "2026-12-05", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
+    { datum: "2026-12-12", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
+    { datum: "2026-12-19", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
+    { datum: "2026-12-20", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
   ],
 };

@@ -67,6 +67,9 @@ const TERMINE = {
 
   gesperrt: [
     // "2026-12-26",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
   ],
 
   fahrten: [
@@ -83,6 +86,6 @@ const TERMINE = {
     { datum: "2026-12-05", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
     { datum: "2026-12-12", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
     { datum: "2026-12-19", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
-    { datum: "2026-12-20", von: "08:00", bis: "12:00", titel: "IHK Fachkunde Schulung" },
+    { datum: "2026-12-23", von: "09:00", bis: "13:00", titel: "IHK Fachkunde Schulung" },
   ],
 };

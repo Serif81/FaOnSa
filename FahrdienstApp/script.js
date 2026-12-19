@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const frueheste = (T.betriebsstart && T.betriebsstart > heute) ? T.betriebsstart : heute;
   const NICHT_VERFUEGBAR = "Die Fahrt ist zu diesem Termin nicht verfügbar.";
+  const MO_DO_NICHT_VERFUEGBAR = "Die Fahrt ist von Montag bis Donnerstag nicht verfügbar.";
   const WOCHE_VOLL = "In dieser Kalenderwoche sind leider alle Fahrzeiten vergeben. Bitte wählen Sie einen Termin in einer anderen Woche.";
 
   /* ---------- Fahrtart: passende Felder einblenden ---------- */
@@ -104,8 +105,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Grund (Text), warum ein Datum nicht buchbar ist – oder null
   function datumGesperrt(iso, art) {
-    if (!iso || iso < frueheste || (T.gesperrt || []).includes(iso) || !regelFuer(iso, art)) return NICHT_VERFUEGBAR;
+    if (!iso || iso < frueheste || (T.gesperrt || []).includes(iso)) return NICHT_VERFUEGBAR;
     const wochentag = K.zuDatum(iso).getDay();
+    if (!regelFuer(iso, art)) {
+      return (wochentag >= 1 && wochentag <= 4) ? MO_DO_NICHT_VERFUEGBAR : NICHT_VERFUEGBAR;
+    }
     // Spezielle Freitags-Regel für Köln → Frankfurt (gilt NICHT samstags!)
     if (art === "Köln → Frankfurt" && wochentag === 5) {
       const vorlauf = (T.vorlaufTage || {})[art] || 0;

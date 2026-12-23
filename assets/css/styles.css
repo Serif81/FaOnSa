@@ -1934,3 +1934,32 @@ header > .responsive-logo { animation-delay: .3s; }
 .nav-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch; gap: .1rem; padding: .5rem .75rem 1rem; }
 .nav-link { padding: .45rem .7rem; font-size: .95rem; }
+
+/* Hervorgehobene Hauptbereiche im Drawer-Menü */
+.nav-list .nav-link.nav-highlight {
+  font-weight: 700;
+  border-radius: 10px;
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-left: 4px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.nav-list .nav-link.nav-highlight--training {
+  background: #fff3e0;
+  color: #9a3412;
+  border-left-color: #ff9800;
+}
+
+.nav-list .nav-link.nav-highlight--fahrdienst {
+  background: #e8f5e9;
+  color: #14532d;
+  border-left-color: #2f7a1f;
+}
+
+.nav-list .nav-link.nav-highlight:hover,
+.nav-list .nav-link.nav-highlight:focus-visible {
+  transform: translateX(3px);
+  box-shadow: 0 4px 10px rgba(11, 37, 69, 0.14);
+  filter: brightness(0.97);
+}

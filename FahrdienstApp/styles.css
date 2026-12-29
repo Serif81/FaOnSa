@@ -200,8 +200,12 @@ input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-v
 .auswahl { margin: 0; cursor: pointer; position: relative; }
 .auswahl input { position: absolute; opacity: 0; }
 .auswahl span {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  height: 100%;
+  min-height: 60px;
   padding: 14px 10px;
   border: 2px solid var(--rand);
   border-radius: var(--radius);

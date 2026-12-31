@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Betriebsstart: Buchungen ab sofort, Fahrten ab Starttag ---------- */
   const gestartet = Boolean(T.betriebsstart);
   if (gestartet) {
-    const status = $(".status");
+    const status = $(".status:not(#neujahrBox)");
     if (status) status.hidden = true;
     $("#anfrageTitel").textContent = "Fahrt anfragen";
     $("#anfrage .intro-text").textContent = "Wählen Sie Ihre Fahrt und einen verfügbaren Termin. Sie erhalten Ihre " +
@@ -90,6 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
   // Wochentags-Regel (termine.js → wochentage): welche Fahrt an welchem Tag, welche Uhrzeiten
   function erlaubtAm(wochentag, art) {
+    if (art === "Sonderfahrt") return { von: "00:00", bis: "23:00", anfrage: true };
     const r = (T.wochentage || {})[wochentag];
     return r && (r.fahrten === "alle" || r.fahrten.includes(art)) ? r : null;
   }
@@ -105,7 +106,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Grund (Text), warum ein Datum nicht buchbar ist – oder null
   function datumGesperrt(iso, art) {
-    if (!iso || iso < frueheste || (T.gesperrt || []).includes(iso)) return NICHT_VERFUEGBAR;
+    if (!iso || iso < frueheste) return NICHT_VERFUEGBAR;
+    if (art === "Sonderfahrt") return null;
+    if ((T.gesperrt || []).includes(iso)) return NICHT_VERFUEGBAR;
     const wochentag = K.zuDatum(iso).getDay();
     if (!regelFuer(iso, art)) {
       return (wochentag >= 1 && wochentag <= 4) ? MO_DO_NICHT_VERFUEGBAR : NICHT_VERFUEGBAR;
@@ -135,12 +138,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return zeiten;
   }
-  const zeitFrei = (iso, z, art) => zeitenAm(iso, art).includes(z) && K.pruefe(K.zuDatum(iso, z), geplanteDauer(art)).ok;
+  const zeitFrei = (iso, z, art) => {
+    if (!zeitenAm(iso, art).includes(z)) return false;
+    if (art === "Sonderfahrt") return true;
+    return K.pruefe(K.zuDatum(iso, z), geplanteDauer(art)).ok;
+  };
   function freieZeiten(iso, art) {
     return datumGesperrt(iso, art) ? [] : zeitenAm(iso, art).filter(z => zeitFrei(iso, z, art));
   }
   const TAGNAME_LANG = ["Sonntags", "Montags", "Dienstags", "Mittwochs", "Donnerstags", "Freitags", "Samstags"];
   function verfuegbarText(art) {
+    if (art === "Sonderfahrt") {
+      return "📅 <strong>Alle Tage (00:00–23:00 Uhr)</strong> auf Anfrage möglich – Bestätigung erfolgt per E-Mail.";
+    }
     const tage = [1, 2, 3, 4, 5, 6, 0].filter(t => erlaubtAm(t, art))
       .map(t => { const r = erlaubtAm(t, art); return `<strong>${TAGNAME_LANG[t]}</strong> (${r.von}–${r.bis} Uhr)`; });
     return tage.length ? `📅 Buchbare Tage: ${tage.join(" &amp; ")}` : NICHT_VERFUEGBAR;
